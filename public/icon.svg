@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <!-- Background circle/square -->
+  <rect width="512" height="512" rx="128" fill="#ffffff" />
+  
+  <!-- Bag Handle -->
+  <path d="M192 150 C192 110, 320 110, 320 150" stroke="#0a3d8a" stroke-width="26" stroke-linecap="round" fill="none" />
+  
+  <!-- Bag Outline -->
+  <path d="M162 160 L350 160 C370 160, 396 178, 404 220 L428 375 C434 408, 412 432, 380 432 L132 432 C100 432, 78 408, 84 375 L108 220 C116 178, 142 160, 162 160 Z" stroke="#0a3d8a" stroke-width="26" stroke-linejoin="round" fill="#ffffff" />
+  
+  <!-- Left Blue Bar -->
+  <rect x="160" y="195" width="40" height="195" rx="4" fill="#0a3d8a" />
+  
+  <!-- Middle-Left Orange Chart Bar (Angled Top) -->
+  <polygon points="212,390 252,390 252,310 212,275" fill="#f59e0b" />
+  
+  <!-- Middle-Right Orange Chart Bar (Taller Angled Top) -->
+  <polygon points="264,390 304,390 304,235 264,270" fill="#f59e0b" />
+  
+  <!-- Right Blue Bar -->
+  <rect x="314" y="195" width="40" height="195" rx="4" fill="#0a3d8a" />
+</svg>

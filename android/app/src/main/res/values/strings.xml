@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Stock &amp; Caisse Pro</string>
+    <string name="author_name">Arsène KAPEND A KALEND</string>
+    <string name="default_taux">2850</string>
+</resources>

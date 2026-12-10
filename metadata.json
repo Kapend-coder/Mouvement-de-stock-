@@ -1,0 +1,6 @@
+{
+  "name": "MOUVEMENT DE STOCK BOUTIQUE PRO - Edition Lubumbashi",
+  "description": "Application professionnelle de gestion de stock 100% offline par CODE pour boutiques à Lubumbashi et Kolwezi. Gestion des arrivages, ventes journalières, taux de change FC/USD modifiable, clôture hebdomadaire et export PDF.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,8 +1,5 @@
 package com.arsene.stockcaisse
 
-import com.arsene.stockcaisse.data.model.Article
-import com.arsene.stockcaisse.data.model.LicenseInfo
-import com.arsene.stockcaisse.data.model.Sale
 import com.arsene.stockcaisse.data.local.DesktopSqliteDatabase
 import com.arsene.stockcaisse.data.repository.StockRepository
 import org.junit.Assert.assertEquals

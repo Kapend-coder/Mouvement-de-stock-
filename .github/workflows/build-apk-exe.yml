@@ -125,8 +125,8 @@ jobs:
         uses: actions/cache@v5
         with:
           path: |
-            ~\.gradle\caches
-            ~\.gradle\wrapper
+            ~/.gradle/caches
+            ~/.gradle/wrapper
           key: gradle-windows-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', '**/libs.versions.toml') }}
           restore-keys: |
             gradle-windows-${{ runner.os }}-
@@ -153,10 +153,10 @@ jobs:
       - name: Run Desktop tests & build release distributable
         shell: pwsh
         run: |
-          .\gradlew.bat :composeApp:desktopTest :composeApp:createReleaseDistributable `
-            --no-daemon `
-            -PversionCode=${{ steps.vars.outputs.code }} `
-            -PversionName=${{ steps.vars.outputs.version }}
+          .\gradlew.bat :composeApp:desktopTest :composeApp:createReleaseDistributable --no-daemon "-PversionCode=${{ steps.vars.outputs.code }}" "-PversionName=${{ steps.vars.outputs.version }}"
+          if ($LASTEXITCODE -ne 0) {
+            throw "Echec Gradle Desktop test / distributable"
+          }
 
       - name: Build Windows Installer (.exe)
         shell: pwsh

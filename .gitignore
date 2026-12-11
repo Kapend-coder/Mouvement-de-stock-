@@ -1,6 +1,16 @@
 node_modules/
 build/
+composeApp/build/
+.gradle/
 dist/
+dist-apk/
+dist-win/
+local.properties
+*.keystore
+*.jks
+!debug.keystore.base64
+*.apk
+*.exe
 coverage/
 .DS_Store
 *.log

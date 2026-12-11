@@ -1,0 +1,266 @@
+package com.arsene.stockcaisse.ui.viewmodel
+
+import com.arsene.stockcaisse.data.model.Article
+import com.arsene.stockcaisse.data.model.ArticleStockSummary
+import com.arsene.stockcaisse.data.model.LicenseInfo
+import com.arsene.stockcaisse.data.model.Sale
+import com.arsene.stockcaisse.data.model.WeekDaySummary
+import com.arsene.stockcaisse.data.repository.StockRepository
+import com.arsene.stockcaisse.platform.PlatformServices
+import com.arsene.stockcaisse.utils.Formatters
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+data class StockUiState(
+    val articles: List<Article> = emptyList(),
+    val sales: List<Sale> = emptyList(),
+    val summaries: List<ArticleStockSummary> = emptyList(),
+    val weekDays: List<WeekDaySummary> = emptyList(),
+    val taux: Double = 2850.0,
+    val license: LicenseInfo = LicenseInfo(),
+    val totalInitialStock: Int = 0,
+    val totalVendus: Int = 0,
+    val totalResteStock: Int = 0,
+    val totalVentesFC: Double = 0.0,
+    val totalVentesUSD: Double = 0.0,
+    val totalValeurResteFC: Double = 0.0,
+    val totalValeurResteUSD: Double = 0.0,
+    val todayIso: String = "",
+    val searchQuery: String = "",
+    val statusMessage: String? = null
+)
+
+class StockStateHolder(
+    private val repository: StockRepository = StockRepository(
+        db = PlatformServices.createDatabase(),
+        todayProvider = { PlatformServices.todayIsoDate() },
+        timeProvider = { PlatformServices.currentTimeMillis() }
+    )
+) {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
+    private val _searchQuery = MutableStateFlow("")
+    private val _statusMessage = MutableStateFlow<String?>(null)
+
+    private val baseDataFlow = combine(
+        repository.articles,
+        repository.sales,
+        repository.taux,
+        repository.license
+    ) { articles, sales, taux, license ->
+        QuadData(articles, sales, taux, license)
+    }
+
+    private val uiExtrasFlow = combine(_searchQuery, _statusMessage) { search, msg ->
+        search to msg
+    }
+
+    val uiState: StateFlow<StockUiState> = combine(baseDataFlow, uiExtrasFlow) { data, (search, statusMsg) ->
+        val safeTaux = if (data.taux > 0) data.taux else 2850.0
+        val today = PlatformServices.todayIsoDate()
+        val summaries = repository.computeSummaries(data.articles, data.sales)
+        val weekTemplate = Formatters.getCurrentWeekMondayToSaturday(today)
+        val weekDays = weekTemplate.map { day ->
+            val daySales = data.sales.filter { it.saleDate == day.isoDate }
+            day.copy(
+                piecesSold = daySales.sumOf { it.quantitySold },
+                totalFC = daySales.sumOf { it.quantitySold * it.salePriceFC }
+            )
+        }
+        val totalInit = summaries.sumOf { it.initialStock }
+        val totalSold = summaries.sumOf { it.totalSold }
+        val totalRemaining = summaries.sumOf { it.remainingStock }
+        val totalSalesFC = summaries.sumOf { it.totalSalesFC }
+        val totalRemainingFC = summaries.sumOf { it.remainingValueFC }
+
+        StockUiState(
+            articles = data.articles,
+            sales = data.sales,
+            summaries = summaries,
+            weekDays = weekDays,
+            taux = safeTaux,
+            license = data.license,
+            totalInitialStock = totalInit,
+            totalVendus = totalSold,
+            totalResteStock = totalRemaining,
+            totalVentesFC = totalSalesFC,
+            totalVentesUSD = totalSalesFC / safeTaux,
+            totalValeurResteFC = totalRemainingFC,
+            totalValeurResteUSD = totalRemainingFC / safeTaux,
+            todayIso = today,
+            searchQuery = search,
+            statusMessage = statusMsg
+        )
+    }.stateIn(scope, SharingStarted.Eagerly, StockUiState())
+
+    fun setSearchQuery(query: String) {
+        _searchQuery.value = query
+    }
+
+    fun clearStatusMessage() {
+        _statusMessage.value = null
+    }
+
+    fun updateTaux(newTauxText: String) {
+        val parsed = newTauxText.replace(" ", "").replace(",", ".").toDoubleOrNull()
+        if (parsed == null || parsed <= 0) {
+            _statusMessage.value = "Taux de change invalide."
+            return
+        }
+        repository.updateTaux(parsed)
+        _statusMessage.value = "Taux mis à jour : 1 $ = ${Formatters.formatFC(parsed)}"
+    }
+
+    fun updateLicenseOwner(ownerName: String) {
+        if (ownerName.isBlank()) return
+        repository.updateLicenseOwner(ownerName)
+        _statusMessage.value = "Profil licence enregistré pour : ${ownerName.trim()}"
+    }
+
+    fun addOrRestockArticle(
+        code: String,
+        description: String,
+        quantityText: String,
+        priceFCText: String,
+        arrivalDate: String,
+        note: String
+    ): Boolean {
+        val qty = quantityText.trim().toIntOrNull()
+        val price = priceFCText.replace(" ", "").replace(",", ".").toDoubleOrNull()
+        if (code.isBlank() || qty == null || qty <= 0 || price == null || price <= 0) {
+            _statusMessage.value = "Veuillez remplir un code, une quantité (>0) et un prix FC (>0)."
+            return false
+        }
+        val safeDate = arrivalDate.trim().ifBlank { PlatformServices.todayIsoDate() }
+        repository.addOrRestockArticle(code, description, qty, price, safeDate, note)
+        _statusMessage.value = "Article ${code.trim().uppercase()} enregistré (+$qty pcs le ${Formatters.formatDateFullWithDay(safeDate)})."
+        return true
+    }
+
+    fun sellOne(summary: ArticleStockSummary) {
+        if (summary.remainingStock <= 0) {
+            _statusMessage.value = "Stock épuisé pour ${summary.code}."
+            return
+        }
+        val ok = repository.recordSale(summary.code, 1, summary.unitPriceFC)
+        if (ok) {
+            _statusMessage.value = "-1 vente enregistrée : ${summary.code} (${Formatters.formatFC(summary.unitPriceFC)})"
+        }
+    }
+
+    fun sellCustom(summary: ArticleStockSummary, quantityText: String, customPriceText: String?, note: String): Boolean {
+        val qty = quantityText.trim().toIntOrNull()
+        val price = customPriceText?.replace(" ", "")?.replace(",", ".")?.toDoubleOrNull() ?: summary.unitPriceFC
+        if (qty == null || qty <= 0 || price <= 0) {
+            _statusMessage.value = "Quantité ou prix invalide."
+            return false
+        }
+        if (qty > summary.remainingStock) {
+            _statusMessage.value = "Stock insuffisant : seulement ${summary.remainingStock} pcs disponibles."
+            return false
+        }
+        val ok = repository.recordSale(summary.code, qty, price, note = note)
+        if (ok) {
+            _statusMessage.value = "Vente de $qty × ${summary.code} enregistrée (${Formatters.formatFC(qty * price)})."
+        }
+        return ok
+    }
+
+    fun deleteArticle(code: String) {
+        repository.deleteArticle(code)
+        _statusMessage.value = "Article $code supprimé."
+    }
+
+    fun resetWeeklyCycle() {
+        repository.resetWeeklyCycle()
+        _statusMessage.value = "Nouvelle semaine démarrée : le reste en stock a été reporté."
+    }
+
+    fun exportPdf() {
+        val s = uiState.value
+        scope.launch {
+            val res = PlatformServices.exportPdfReport(s.articles, s.sales, s.summaries, s.taux, s.todayIso)
+            _statusMessage.value = res.message
+        }
+    }
+
+    fun exportExcel() {
+        val s = uiState.value
+        scope.launch {
+            val res = PlatformServices.exportExcelReport(s.articles, s.sales, s.summaries, s.taux, s.todayIso)
+            _statusMessage.value = res.message
+        }
+    }
+
+    fun buildWhatsAppSummaryText(): String {
+        val s = uiState.value
+        val sb = StringBuilder()
+        sb.appendLine("*BILAN STOCK & CAISSE PRO*")
+        sb.appendLine("📅 ${Formatters.formatDateFullWithDay(s.todayIso)}")
+        sb.appendLine("💱 Taux : 1 $ = ${Formatters.formatFC(s.taux)}")
+        sb.appendLine("----------------------------")
+        sb.appendLine("*SUIVI DU LUNDI AU SAMEDI :*")
+        s.weekDays.forEach { d ->
+            val mark = if (d.isSaturday) " (Clôture)" else ""
+            sb.appendLine("• ${d.dayName} ${d.fullDateFr}$mark : ${d.piecesSold} pcs | ${Formatters.formatFC(d.totalFC)}")
+        }
+        sb.appendLine("----------------------------")
+        sb.appendLine("✅ *Total vendus :* ${s.totalVendus} pcs")
+        sb.appendLine("💰 *Total caisse :* ${Formatters.formatFC(s.totalVentesFC)} (~${Formatters.formatUSD(s.totalVentesUSD)})")
+        sb.appendLine("📦 *Stock restant :* ${s.totalResteStock} pcs (${Formatters.formatFC(s.totalValeurResteFC)} / ${Formatters.formatUSD(s.totalValeurResteUSD)})")
+        return sb.toString()
+    }
+
+    fun shareWhatsApp() {
+        val text = buildWhatsAppSummaryText()
+        scope.launch {
+            val res = PlatformServices.shareWhatsAppSummary(text)
+            _statusMessage.value = res.message
+        }
+    }
+
+    fun exportBackupJson() {
+        scope.launch {
+            val json = repository.exportBackupJson()
+            val fileName = "Sauvegarde_StockCaisse_${PlatformServices.todayIsoDate()}.json"
+            val res = PlatformServices.exportBackupJsonFile(json, fileName)
+            _statusMessage.value = res.message
+        }
+    }
+
+    fun importBackupJson() {
+        scope.launch {
+            val fileResult = PlatformServices.importBackupJsonFile()
+            fileResult.fold(
+                onSuccess = { raw ->
+                    val restored = repository.importBackupJson(raw)
+                    restored.fold(
+                        onSuccess = { payload ->
+                            _statusMessage.value = "Restauration réussie : ${payload.articles.size} articles, ${payload.sales.size} ventes et licence restaurés."
+                        },
+                        onFailure = { err ->
+                            _statusMessage.value = "Fichier JSON invalide : ${err.message}"
+                        }
+                    )
+                },
+                onFailure = { err ->
+                    _statusMessage.value = err.message ?: "Restauration annulée."
+                }
+            )
+        }
+    }
+
+    private data class QuadData(
+        val articles: List<Article>,
+        val sales: List<Sale>,
+        val taux: Double,
+        val license: LicenseInfo
+    )
+}

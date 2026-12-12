@@ -193,6 +193,10 @@ compose.desktop {
     application {
         mainClass = "com.arsene.stockcaisse.MainKt"
 
+        buildTypes.release.proguard {
+            isEnabled.set(false)
+        }
+
         nativeDistributions {
             targetFormats(TargetFormat.Exe, TargetFormat.Msi)
             packageName = "StockCaissePro"
@@ -204,7 +208,9 @@ compose.desktop {
             modules(
                 "java.sql",
                 "java.naming",
-                "java.desktop"
+                "java.desktop",
+                "java.logging",
+                "jdk.unsupported"
             )
 
             windows {

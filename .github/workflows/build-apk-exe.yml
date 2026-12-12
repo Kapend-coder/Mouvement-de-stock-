@@ -150,12 +150,23 @@ jobs:
           }
           "ISCC_EXE=$iscc" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
-      - name: Run Desktop tests & build release distributable
+      - name: Run Desktop unit & SQLite tests
         shell: pwsh
         run: |
-          .\gradlew.bat :composeApp:desktopTest :composeApp:createReleaseDistributable --no-daemon "-PversionCode=${{ steps.vars.outputs.code }}" "-PversionName=${{ steps.vars.outputs.version }}"
+          .\gradlew.bat :composeApp:desktopTest --no-daemon --stacktrace "-PversionCode=${{ steps.vars.outputs.code }}" "-PversionName=${{ steps.vars.outputs.version }}"
           if ($LASTEXITCODE -ne 0) {
-            throw "Echec Gradle Desktop test / distributable"
+            throw "Echec tests Desktop (:composeApp:desktopTest)"
+          }
+
+      - name: Build Desktop release distributable
+        shell: pwsh
+        run: |
+          .\gradlew.bat :composeApp:createReleaseDistributable --no-daemon --stacktrace "-PversionCode=${{ steps.vars.outputs.code }}" "-PversionName=${{ steps.vars.outputs.version }}"
+          if ($LASTEXITCODE -ne 0) {
+            throw "Echec packaging Desktop (:composeApp:createReleaseDistributable)"
+          }
+          if (-not (Test-Path "composeApp\build\compose\binaries\main-release\app\StockCaissePro\StockCaissePro.exe")) {
+            throw "StockCaissePro.exe introuvable apres createReleaseDistributable"
           }
 
       - name: Build Windows Installer (.exe)

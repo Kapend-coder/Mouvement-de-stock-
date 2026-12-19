@@ -19,14 +19,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AddBox
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.FilterList
-import androidx.compose.material.icons.filled.ShoppingCart
-import androidx.compose.material.icons.filled.TableChart
+import com.arsene.stockcaisse.ui.components.AppIcons
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -185,7 +178,7 @@ fun AddEntryScreen(
                     subtitle = "Entrée Stock",
                     selected = subTab == MovementSubTab.ENTRY,
                     activeColor = RoyalBlue,
-                    icon = Icons.Default.AddBox,
+                    icon = AppIcons.AddBox,
                     onClick = { subTab = MovementSubTab.ENTRY },
                     modifier = Modifier.weight(1f)
                 )
@@ -194,7 +187,7 @@ fun AddEntryScreen(
                     subtitle = "Sortie Caisse",
                     selected = subTab == MovementSubTab.SALE,
                     activeColor = EmeraldGreen,
-                    icon = Icons.Default.ShoppingCart,
+                    icon = AppIcons.ShoppingCart,
                     onClick = { subTab = MovementSubTab.SALE },
                     modifier = Modifier.weight(1f)
                 )
@@ -302,7 +295,7 @@ fun AddEntryScreen(
                             shape = RoundedCornerShape(10.dp),
                             modifier = Modifier.fillMaxWidth().height(48.dp)
                         ) {
-                            Icon(Icons.Default.CheckCircle, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Icon(AppIcons.CheckCircle, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(6.dp))
                             Text("ENREGISTRER L'ARRIVAGE", fontWeight = FontWeight.ExtraBold)
                         }
@@ -443,7 +436,7 @@ fun AddEntryScreen(
                             shape = RoundedCornerShape(10.dp),
                             modifier = Modifier.fillMaxWidth().height(48.dp)
                         ) {
-                            Icon(Icons.Default.ShoppingCart, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Icon(AppIcons.ShoppingCart, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(6.dp))
                             Text("VALIDER LA VENTE", fontWeight = FontWeight.ExtraBold)
                         }
@@ -483,7 +476,7 @@ fun AddEntryScreen(
                             colors = ButtonDefaults.buttonColors(containerColor = EmeraldGreen),
                             shape = RoundedCornerShape(8.dp)
                         ) {
-                            Icon(Icons.Default.TableChart, contentDescription = null, modifier = Modifier.size(15.dp))
+                            Icon(AppIcons.TableChart, contentDescription = null, modifier = Modifier.size(15.dp))
                             Spacer(modifier = Modifier.width(4.dp))
                             Text("Excel", fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         }
@@ -495,7 +488,7 @@ fun AddEntryScreen(
                             onClick = { historyFilterMenuOpen = true },
                             shape = RoundedCornerShape(8.dp)
                         ) {
-                            Icon(Icons.Default.FilterList, contentDescription = null, modifier = Modifier.size(15.dp))
+                            Icon(AppIcons.FilterList, contentDescription = null, modifier = Modifier.size(15.dp))
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
                                 historyFilterCode?.let { "Filtré : CODE $it" } ?: "Filtrer : Tous les CODES",
@@ -583,10 +576,10 @@ fun AddEntryScreen(
                                             Text(e.note.ifBlank { "-" }, modifier = Modifier.width(135.dp).padding(start = 8.dp), fontSize = 10.sp, color = SlateMuted, maxLines = 1)
                                             Row(modifier = Modifier.width(80.dp), horizontalArrangement = Arrangement.Center) {
                                                 IconButton(onClick = { editingEntry = e }, modifier = Modifier.size(30.dp)) {
-                                                    Icon(Icons.Default.Edit, contentDescription = "Modifier", tint = RoyalBlue, modifier = Modifier.size(16.dp))
+                                                    Icon(AppIcons.Edit, contentDescription = "Modifier", tint = RoyalBlue, modifier = Modifier.size(16.dp))
                                                 }
                                                 IconButton(onClick = { deletingEntry = e }, modifier = Modifier.size(30.dp)) {
-                                                    Icon(Icons.Default.Delete, contentDescription = "Supprimer", tint = CrimsonRed, modifier = Modifier.size(16.dp))
+                                                    Icon(AppIcons.Delete, contentDescription = "Supprimer", tint = CrimsonRed, modifier = Modifier.size(16.dp))
                                                 }
                                             }
                                         }
@@ -607,10 +600,10 @@ fun AddEntryScreen(
                                             Text(s.note.ifBlank { "-" }, modifier = Modifier.width(135.dp).padding(start = 8.dp), fontSize = 10.sp, color = SlateMuted, maxLines = 1)
                                             Row(modifier = Modifier.width(80.dp), horizontalArrangement = Arrangement.Center) {
                                                 IconButton(onClick = { editingSale = s }, modifier = Modifier.size(30.dp)) {
-                                                    Icon(Icons.Default.Edit, contentDescription = "Modifier", tint = RoyalBlue, modifier = Modifier.size(16.dp))
+                                                    Icon(AppIcons.Edit, contentDescription = "Modifier", tint = RoyalBlue, modifier = Modifier.size(16.dp))
                                                 }
                                                 IconButton(onClick = { deletingSale = s }, modifier = Modifier.size(30.dp)) {
-                                                    Icon(Icons.Default.Delete, contentDescription = "Supprimer", tint = CrimsonRed, modifier = Modifier.size(16.dp))
+                                                    Icon(AppIcons.Delete, contentDescription = "Supprimer", tint = CrimsonRed, modifier = Modifier.size(16.dp))
                                                 }
                                             }
                                         }

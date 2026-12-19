@@ -16,17 +16,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AddBox
-import androidx.compose.material.icons.filled.CalendarToday
-import androidx.compose.material.icons.filled.ChevronLeft
-import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.ShoppingCart
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -88,7 +77,7 @@ fun DateStepperField(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
-                    imageVector = Icons.Default.CalendarToday,
+                    imageVector = AppIcons.CalendarToday,
                     contentDescription = null,
                     tint = if (isSaturday) Color(0xFFB45309) else RoyalBlue,
                     modifier = Modifier.size(14.dp)
@@ -121,7 +110,7 @@ fun DateStepperField(
                 shape = RoundedCornerShape(10.dp),
                 modifier = Modifier.height(48.dp)
             ) {
-                Icon(Icons.Default.ChevronLeft, contentDescription = "Jour précédent", modifier = Modifier.size(16.dp))
+                Icon(AppIcons.ChevronLeft, contentDescription = "Jour précédent", modifier = Modifier.size(16.dp))
                 Text("-1j", fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
             OutlinedTextField(
@@ -137,7 +126,7 @@ fun DateStepperField(
                 modifier = Modifier.height(48.dp)
             ) {
                 Text("+1j", fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                Icon(Icons.Default.ChevronRight, contentDescription = "Jour suivant", modifier = Modifier.size(16.dp))
+                Icon(AppIcons.ChevronRight, contentDescription = "Jour suivant", modifier = Modifier.size(16.dp))
             }
         }
         if (valueIso != todayIso) {
@@ -173,7 +162,7 @@ fun QuickSaleDialog(
         onDismissRequest = onDismiss,
         title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.ShoppingCart, contentDescription = null, tint = EmeraldGreen)
+                Icon(AppIcons.ShoppingCart, contentDescription = null, tint = EmeraldGreen)
                 Spacer(modifier = Modifier.width(8.dp))
                 Column {
                     Text("Vente : CODE ${summary.code}", fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
@@ -287,7 +276,7 @@ fun EditEntryModal(
         onDismissRequest = onDismiss,
         title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.Edit, contentDescription = null, tint = RoyalBlue)
+                Icon(AppIcons.Edit, contentDescription = null, tint = RoyalBlue)
                 Spacer(modifier = Modifier.width(8.dp))
                 Text("Modifier arrivage • ${entry.articleCode}", fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
             }
@@ -374,7 +363,7 @@ fun EditSaleModal(
         onDismissRequest = onDismiss,
         title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.Edit, contentDescription = null, tint = EmeraldGreen)
+                Icon(AppIcons.Edit, contentDescription = null, tint = EmeraldGreen)
                 Spacer(modifier = Modifier.width(8.dp))
                 Text("Modifier vente • ${sale.articleCode}", fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
             }
@@ -472,7 +461,7 @@ fun CodeHistoryModal(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.History, contentDescription = null, tint = RoyalBlue)
+                        Icon(AppIcons.History, contentDescription = null, tint = RoyalBlue)
                         Spacer(modifier = Modifier.width(8.dp))
                         Column {
                             Text("Historique : CODE ${summary.code}", fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, color = SlateInk)
@@ -480,7 +469,7 @@ fun CodeHistoryModal(
                         }
                     }
                     IconButton(onClick = onDismiss) {
-                        Icon(Icons.Default.Close, contentDescription = "Fermer")
+                        Icon(AppIcons.Close, contentDescription = "Fermer")
                     }
                 }
                 Spacer(modifier = Modifier.height(10.dp))
@@ -507,7 +496,7 @@ fun CodeHistoryModal(
                 ) {
                     // Entries Section
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.AddBox, contentDescription = null, tint = Color(0xFFB45309), modifier = Modifier.size(16.dp))
+                        Icon(AppIcons.AddBox, contentDescription = null, tint = Color(0xFFB45309), modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             "ARRIVAGES ENREGISTRÉS (${summary.entries.size})",
@@ -551,10 +540,10 @@ fun CodeHistoryModal(
                                     }
                                     Row {
                                         IconButton(onClick = { onEditEntry(entry) }, modifier = Modifier.size(32.dp)) {
-                                            Icon(Icons.Default.Edit, contentDescription = "Modifier", tint = RoyalBlue, modifier = Modifier.size(16.dp))
+                                            Icon(AppIcons.Edit, contentDescription = "Modifier", tint = RoyalBlue, modifier = Modifier.size(16.dp))
                                         }
                                         IconButton(onClick = { onDeleteEntry(entry) }, modifier = Modifier.size(32.dp)) {
-                                            Icon(Icons.Default.Delete, contentDescription = "Supprimer", tint = CrimsonRed, modifier = Modifier.size(16.dp))
+                                            Icon(AppIcons.Delete, contentDescription = "Supprimer", tint = CrimsonRed, modifier = Modifier.size(16.dp))
                                         }
                                     }
                                 }
@@ -566,7 +555,7 @@ fun CodeHistoryModal(
 
                     // Sales Section
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.ShoppingCart, contentDescription = null, tint = EmeraldGreen, modifier = Modifier.size(16.dp))
+                        Icon(AppIcons.ShoppingCart, contentDescription = null, tint = EmeraldGreen, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             "VENTES ENREGISTRÉES (${salesForCode.size})",
@@ -610,10 +599,10 @@ fun CodeHistoryModal(
                                     }
                                     Row {
                                         IconButton(onClick = { onEditSale(sale) }, modifier = Modifier.size(32.dp)) {
-                                            Icon(Icons.Default.Edit, contentDescription = "Modifier", tint = RoyalBlue, modifier = Modifier.size(16.dp))
+                                            Icon(AppIcons.Edit, contentDescription = "Modifier", tint = RoyalBlue, modifier = Modifier.size(16.dp))
                                         }
                                         IconButton(onClick = { onDeleteSale(sale) }, modifier = Modifier.size(32.dp)) {
-                                            Icon(Icons.Default.Delete, contentDescription = "Supprimer", tint = CrimsonRed, modifier = Modifier.size(16.dp))
+                                            Icon(AppIcons.Delete, contentDescription = "Supprimer", tint = CrimsonRed, modifier = Modifier.size(16.dp))
                                         }
                                     }
                                 }
@@ -713,7 +702,7 @@ fun ConfirmDeleteModal(
         onDismissRequest = onDismiss,
         title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.Warning, contentDescription = null, tint = CrimsonRed)
+                Icon(AppIcons.Warning, contentDescription = null, tint = CrimsonRed)
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(title, fontWeight = FontWeight.ExtraBold, color = CrimsonRed, fontSize = 16.sp)
             }

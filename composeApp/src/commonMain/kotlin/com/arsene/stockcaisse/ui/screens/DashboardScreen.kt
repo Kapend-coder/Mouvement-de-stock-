@@ -21,21 +21,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.AddBox
-import androidx.compose.material.icons.filled.AddShoppingCart
-import androidx.compose.material.icons.filled.CalendarToday
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.GridView
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Sort
-import androidx.compose.material.icons.filled.TableChart
-import androidx.compose.material.icons.filled.TableRows
-import androidx.compose.material.icons.filled.Warning
+import com.arsene.stockcaisse.ui.components.AppIcons
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -233,7 +219,7 @@ fun DashboardScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.CalendarToday, contentDescription = null, tint = RoyalBlue, modifier = Modifier.size(16.dp))
+                            Icon(AppIcons.CalendarToday, contentDescription = null, tint = RoyalBlue, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
                                 "SUIVI HEBDOMADAIRE : LUNDI AU SAMEDI",
@@ -385,7 +371,7 @@ fun DashboardScreen(
                             colors = ButtonDefaults.buttonColors(containerColor = EmeraldGreen),
                             shape = RoundedCornerShape(10.dp)
                         ) {
-                            Icon(Icons.Default.TableChart, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Icon(AppIcons.TableChart, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
                             Text("Excel (.XLS)", fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
                         }
@@ -429,11 +415,11 @@ fun DashboardScreen(
                             value = uiState.searchQuery,
                             onValueChange = onSearchChange,
                             placeholder = { Text("Rechercher code, article ou date...", fontSize = 12.sp) },
-                            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, modifier = Modifier.size(18.dp)) },
+                            leadingIcon = { Icon(AppIcons.Search, contentDescription = null, modifier = Modifier.size(18.dp)) },
                             trailingIcon = {
                                 if (uiState.searchQuery.isNotEmpty()) {
                                     IconButton(onClick = { onSearchChange("") }) {
-                                        Icon(Icons.Default.Close, contentDescription = "Effacer", modifier = Modifier.size(16.dp))
+                                        Icon(AppIcons.Close, contentDescription = "Effacer", modifier = Modifier.size(16.dp))
                                     }
                                 }
                             },
@@ -446,7 +432,7 @@ fun DashboardScreen(
                             shape = RoundedCornerShape(10.dp),
                             modifier = Modifier.height(50.dp)
                         ) {
-                            Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Icon(AppIcons.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(4.dp))
                             Text("Arrivage", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
@@ -479,7 +465,7 @@ fun DashboardScreen(
                                 shape = RoundedCornerShape(8.dp),
                                 modifier = Modifier.height(32.dp)
                             ) {
-                                Icon(Icons.Default.Sort, contentDescription = null, modifier = Modifier.size(14.dp))
+                                Icon(AppIcons.Sort, contentDescription = null, modifier = Modifier.size(14.dp))
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Text(sortLabel, fontSize = 11.sp)
                             }
@@ -500,13 +486,13 @@ fun DashboardScreen(
                         ) {
                             ViewToggleBtn(
                                 selected = uiState.viewMode == DashboardViewMode.EXCEL,
-                                icon = Icons.Default.TableRows,
+                                icon = AppIcons.TableRows,
                                 label = "Liste Excel",
                                 onClick = { onViewModeChange(DashboardViewMode.EXCEL) }
                             )
                             ViewToggleBtn(
                                 selected = uiState.viewMode == DashboardViewMode.CARDS,
-                                icon = Icons.Default.GridView,
+                                icon = AppIcons.GridView,
                                 label = "Cartes",
                                 onClick = { onViewModeChange(DashboardViewMode.CARDS) }
                             )
@@ -530,7 +516,7 @@ fun DashboardScreen(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Icon(Icons.Default.AddBox, contentDescription = null, tint = RoyalBlue, modifier = Modifier.size(40.dp))
+                        Icon(AppIcons.AddBox, contentDescription = null, tint = RoyalBlue, modifier = Modifier.size(40.dp))
                         Text(
                             if (uiState.summaries.isEmpty()) "Votre stock est actuellement vierge" else "Aucun article ne correspond au filtre",
                             fontWeight = FontWeight.ExtraBold,
@@ -555,7 +541,7 @@ fun DashboardScreen(
                                 onClick = { onOpenAddEntry(null) },
                                 colors = ButtonDefaults.buttonColors(containerColor = RoyalBlue)
                             ) {
-                                Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Icon(AppIcons.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text("Ajouter mon premier arrivage", fontWeight = FontWeight.Bold)
                             }
@@ -726,25 +712,25 @@ fun DashboardScreen(
                                         enabled = s.remainingStock > 0,
                                         modifier = Modifier.size(28.dp)
                                     ) {
-                                        Icon(Icons.Default.AddShoppingCart, contentDescription = "Vente personnalisée", tint = EmeraldGreen, modifier = Modifier.size(16.dp))
+                                        Icon(AppIcons.AddShoppingCart, contentDescription = "Vente personnalisée", tint = EmeraldGreen, modifier = Modifier.size(16.dp))
                                     }
                                     IconButton(
                                         onClick = { onOpenAddEntry(s.code) },
                                         modifier = Modifier.size(28.dp)
                                     ) {
-                                        Icon(Icons.Default.AddBox, contentDescription = "Arrivage +", tint = Color(0xFFB45309), modifier = Modifier.size(16.dp))
+                                        Icon(AppIcons.AddBox, contentDescription = "Arrivage +", tint = Color(0xFFB45309), modifier = Modifier.size(16.dp))
                                     }
                                     IconButton(
                                         onClick = { onOpenHistory(s) },
                                         modifier = Modifier.size(28.dp)
                                     ) {
-                                        Icon(Icons.Default.History, contentDescription = "Historique", tint = RoyalBlue, modifier = Modifier.size(16.dp))
+                                        Icon(AppIcons.History, contentDescription = "Historique", tint = RoyalBlue, modifier = Modifier.size(16.dp))
                                     }
                                     IconButton(
                                         onClick = { deleteConfirmTarget = s },
                                         modifier = Modifier.size(28.dp)
                                     ) {
-                                        Icon(Icons.Default.Delete, contentDescription = "Supprimer", tint = CrimsonRed, modifier = Modifier.size(16.dp))
+                                        Icon(AppIcons.Delete, contentDescription = "Supprimer", tint = CrimsonRed, modifier = Modifier.size(16.dp))
                                     }
                                 }
                             }
@@ -889,18 +875,18 @@ fun DashboardScreen(
                                 shape = RoundedCornerShape(8.dp),
                                 modifier = Modifier.weight(1f).height(36.dp)
                             ) {
-                                Icon(Icons.Default.AddShoppingCart, contentDescription = null, modifier = Modifier.size(14.dp))
+                                Icon(AppIcons.AddShoppingCart, contentDescription = null, modifier = Modifier.size(14.dp))
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Text("+ Vente", fontSize = 11.sp)
                             }
                             IconButton(onClick = { onOpenAddEntry(s.code) }) {
-                                Icon(Icons.Default.AddBox, contentDescription = "Arrivage", tint = Color(0xFFB45309))
+                                Icon(AppIcons.AddBox, contentDescription = "Arrivage", tint = Color(0xFFB45309))
                             }
                             IconButton(onClick = { onOpenHistory(s) }) {
-                                Icon(Icons.Default.History, contentDescription = "Historique", tint = RoyalBlue)
+                                Icon(AppIcons.History, contentDescription = "Historique", tint = RoyalBlue)
                             }
                             IconButton(onClick = { deleteConfirmTarget = s }) {
-                                Icon(Icons.Default.Delete, contentDescription = "Supprimer", tint = CrimsonRed)
+                                Icon(AppIcons.Delete, contentDescription = "Supprimer", tint = CrimsonRed)
                             }
                         }
                     }

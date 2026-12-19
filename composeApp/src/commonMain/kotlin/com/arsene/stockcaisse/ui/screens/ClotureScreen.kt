@@ -16,17 +16,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Assessment
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.PictureAsPdf
-import androidx.compose.material.icons.filled.RestartAlt
-import androidx.compose.material.icons.filled.Restore
-import androidx.compose.material.icons.filled.Save
-import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.TableChart
-import androidx.compose.material.icons.filled.Upload
+import com.arsene.stockcaisse.ui.components.AppIcons
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -114,7 +104,7 @@ fun ClotureScreen(
             ) {
                 Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Assessment, contentDescription = null, tint = RoyalBlue)
+                        Icon(AppIcons.Assessment, contentDescription = null, tint = RoyalBlue)
                         Spacer(modifier = Modifier.width(8.dp))
                         Column {
                             Text(
@@ -183,7 +173,7 @@ fun ClotureScreen(
                             shape = RoundedCornerShape(10.dp),
                             modifier = Modifier.weight(1f).height(46.dp)
                         ) {
-                            Icon(Icons.Default.TableChart, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Icon(AppIcons.TableChart, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
                             Text("EXCEL (.XLS)", fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold)
                         }
@@ -193,7 +183,7 @@ fun ClotureScreen(
                             shape = RoundedCornerShape(10.dp),
                             modifier = Modifier.weight(1f).height(46.dp)
                         ) {
-                            Icon(Icons.Default.PictureAsPdf, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Icon(AppIcons.PictureAsPdf, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
                             Text("EXPORTER PDF", fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold)
                         }
@@ -208,7 +198,7 @@ fun ClotureScreen(
                             shape = RoundedCornerShape(10.dp),
                             modifier = Modifier.weight(1f).height(44.dp)
                         ) {
-                            Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Icon(AppIcons.Share, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
                             Text("WHATSAPP", fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold)
                         }
@@ -217,7 +207,7 @@ fun ClotureScreen(
                             shape = RoundedCornerShape(10.dp),
                             modifier = Modifier.weight(1.2f).height(44.dp)
                         ) {
-                            Icon(Icons.Default.RestartAlt, contentDescription = null, tint = Color(0xFFB45309), modifier = Modifier.size(16.dp))
+                            Icon(AppIcons.RestartAlt, contentDescription = null, tint = Color(0xFFB45309), modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(4.dp))
                             Text("Clôturer Semaine", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color(0xFF92400E))
                         }
@@ -228,7 +218,7 @@ fun ClotureScreen(
                         shape = RoundedCornerShape(10.dp),
                         modifier = Modifier.fillMaxWidth().height(40.dp)
                     ) {
-                        Icon(Icons.Default.Delete, contentDescription = null, tint = CrimsonRed, modifier = Modifier.size(15.dp))
+                        Icon(AppIcons.Delete, contentDescription = null, tint = CrimsonRed, modifier = Modifier.size(15.dp))
                         Spacer(modifier = Modifier.width(6.dp))
                         Text("Vider tout (réinitialisation complète)", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = CrimsonRed)
                     }
@@ -382,7 +372,7 @@ fun ClotureScreen(
             ) {
                 Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Save, contentDescription = null, tint = RoyalBlue)
+                        Icon(AppIcons.Save, contentDescription = null, tint = RoyalBlue)
                         Spacer(modifier = Modifier.width(8.dp))
                         Column {
                             Text(
@@ -408,7 +398,7 @@ fun ClotureScreen(
                             shape = RoundedCornerShape(10.dp),
                             modifier = Modifier.weight(1f).height(44.dp)
                         ) {
-                            Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Icon(AppIcons.Download, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(5.dp))
                             Text("Sauvegarder JSON", fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         }
@@ -417,7 +407,7 @@ fun ClotureScreen(
                             shape = RoundedCornerShape(10.dp),
                             modifier = Modifier.weight(1f).height(44.dp)
                         ) {
-                            Icon(Icons.Default.Upload, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Icon(AppIcons.Upload, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(5.dp))
                             Text("Restaurer JSON", fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         }
@@ -427,7 +417,7 @@ fun ClotureScreen(
                         shape = RoundedCornerShape(10.dp),
                         modifier = Modifier.fillMaxWidth().height(40.dp)
                     ) {
-                        Icon(Icons.Default.Restore, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Icon(AppIcons.Restore, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(6.dp))
                         Text("Coller un texte JSON (transfert rapide)", fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
                     }

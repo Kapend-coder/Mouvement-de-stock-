@@ -74,15 +74,20 @@ jobs:
         shell: bash
         run: |
           chmod +x gradlew
+          set -o pipefail
           ./gradlew :composeApp:testDebugUnitTest \
             --no-daemon --stacktrace \
             -PversionCode=${{ steps.vars.outputs.code }} \
-            -PversionName=${{ steps.vars.outputs.version }}
+            -PversionName=${{ steps.vars.outputs.version }} 2>&1 | tee android-test.log
 
       - name: Print Android test failure report
         if: failure()
         shell: bash
         run: |
+          echo "=== SUMMARY OF ERRORS ==="
+          if [ -f android-test.log ]; then
+            grep -nE 'e: |FAILED|FAILURE:|Caused by:|AssertionError|Could not |Unresolved|Type mismatch|Overload' android-test.log | head -n 80 || true
+          fi
           if [ -d composeApp/build/test-results/testDebugUnitTest ]; then
             cat composeApp/build/test-results/testDebugUnitTest/TEST-*.xml || true
           fi
@@ -177,7 +182,7 @@ jobs:
       - name: Run Desktop unit & SQLite tests
         shell: pwsh
         run: |
-          .\gradlew.bat :composeApp:desktopTest --no-daemon --stacktrace "-PversionCode=${{ steps.vars.outputs.code }}" "-PversionName=${{ steps.vars.outputs.version }}"
+          .\gradlew.bat :composeApp:desktopTest --no-daemon --stacktrace "-PversionCode=${{ steps.vars.outputs.code }}" "-PversionName=${{ steps.vars.outputs.version }}" 2>&1 | Tee-Object -FilePath desktop-test.log
           if ($LASTEXITCODE -ne 0) {
             throw "Echec tests Desktop (:composeApp:desktopTest)"
           }
@@ -186,6 +191,10 @@ jobs:
         if: failure()
         shell: pwsh
         run: |
+          Write-Host "=== SUMMARY OF ERRORS ==="
+          if (Test-Path "desktop-test.log") {
+            Select-String -Path "desktop-test.log" -Pattern 'e: |FAILED|FAILURE:|Caused by:|AssertionError|Could not |Unresolved|Type mismatch|Overload' | Select-Object -First 80 | ForEach-Object { Write-Host $_.Line }
+          }
           if (Test-Path "composeApp\build\test-results\desktopTest") {
             Get-ChildItem "composeApp\build\test-results\desktopTest\TEST-*.xml" | ForEach-Object {
               Write-Host "=== $($_.Name) ==="

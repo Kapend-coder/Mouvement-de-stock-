@@ -15,16 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Badge
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.CloudOff
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.Email
-import androidx.compose.material.icons.filled.Phone
-import androidx.compose.material.icons.filled.School
-import androidx.compose.material.icons.filled.Upload
-import androidx.compose.material.icons.filled.VerifiedUser
+import com.arsene.stockcaisse.ui.components.AppIcons
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -139,7 +130,7 @@ fun AboutScreen(
                     // Qualifications & Titres Académiques
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.School, contentDescription = null, tint = RoyalBlue, modifier = Modifier.size(16.dp))
+                            Icon(AppIcons.School, contentDescription = null, tint = RoyalBlue, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
                                 "QUALIFICATION & TITRES ACADÉMIQUES",
@@ -233,7 +224,7 @@ fun AboutScreen(
                                     modifier = Modifier.size(34.dp).background(EmeraldSoft, RoundedCornerShape(8.dp)),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    Icon(Icons.Default.Phone, contentDescription = null, tint = EmeraldGreen, modifier = Modifier.size(18.dp))
+                                    Icon(AppIcons.Phone, contentDescription = null, tint = EmeraldGreen, modifier = Modifier.size(18.dp))
                                 }
                                 Column {
                                     Text("TÉLÉPHONE / WHATSAPP", fontSize = 9.5.sp, fontWeight = FontWeight.Bold, color = SlateMuted)
@@ -256,7 +247,7 @@ fun AboutScreen(
                                     modifier = Modifier.size(34.dp).background(RoyalBlueSoft, RoundedCornerShape(8.dp)),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    Icon(Icons.Default.Email, contentDescription = null, tint = RoyalBlue, modifier = Modifier.size(18.dp))
+                                    Icon(AppIcons.Email, contentDescription = null, tint = RoyalBlue, modifier = Modifier.size(18.dp))
                                 }
                                 Column {
                                     Text("EMAIL PROFESSIONNEL", fontSize = 9.5.sp, fontWeight = FontWeight.Bold, color = SlateMuted)
@@ -305,7 +296,7 @@ fun AboutScreen(
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Icon(Icons.Default.CloudOff, contentDescription = null, tint = EmeraldGreen, modifier = Modifier.size(14.dp))
+                                Icon(AppIcons.CloudOff, contentDescription = null, tint = EmeraldGreen, modifier = Modifier.size(14.dp))
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Text("100% Hors-Ligne", fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFF065F46))
                             }
@@ -319,7 +310,7 @@ fun AboutScreen(
                     )
 
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Badge, contentDescription = null, tint = RoyalBlue, modifier = Modifier.size(16.dp))
+                        Icon(AppIcons.Badge, contentDescription = null, tint = RoyalBlue, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(6.dp))
                         Text("POINTS FORTS DU SYSTÈME", fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, color = SlateMuted)
                     }
@@ -336,7 +327,7 @@ fun AboutScreen(
                                 verticalAlignment = Alignment.Top,
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                Icon(Icons.Default.CheckCircle, contentDescription = null, tint = EmeraldGreen, modifier = Modifier.size(18.dp))
+                                Icon(AppIcons.CheckCircle, contentDescription = null, tint = EmeraldGreen, modifier = Modifier.size(18.dp))
                                 Column {
                                     Text(title, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = SlateInk)
                                     Text(desc, fontSize = 11.sp, color = SlateMuted)
@@ -367,7 +358,7 @@ fun AboutScreen(
             ) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.VerifiedUser, contentDescription = null, tint = RoyalBlue)
+                        Icon(AppIcons.VerifiedUser, contentDescription = null, tint = RoyalBlue)
                         Spacer(modifier = Modifier.width(8.dp))
                         Text("LICENCE & SAUVEGARDE LOCALE JSON", fontWeight = FontWeight.ExtraBold, color = RoyalBlueDark, fontSize = 13.5.sp)
                     }
@@ -403,7 +394,7 @@ fun AboutScreen(
                             colors = ButtonDefaults.buttonColors(containerColor = EmeraldGreen),
                             modifier = Modifier.weight(1f)
                         ) {
-                            Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Icon(AppIcons.Download, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(5.dp))
                             Text("Exporter JSON", fontSize = 11.5.sp)
                         }
@@ -411,7 +402,7 @@ fun AboutScreen(
                             onClick = onImportBackupJson,
                             modifier = Modifier.weight(1f)
                         ) {
-                            Icon(Icons.Default.Upload, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Icon(AppIcons.Upload, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(5.dp))
                             Text("Importer JSON", fontSize = 11.5.sp)
                         }

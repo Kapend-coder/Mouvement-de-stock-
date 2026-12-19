@@ -16,13 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AddBox
-import androidx.compose.material.icons.filled.Assessment
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Dashboard
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Info
+import com.arsene.stockcaisse.ui.components.AppIcons
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -74,10 +68,10 @@ import com.arsene.stockcaisse.ui.viewmodel.StockStateHolder
 import com.arsene.stockcaisse.utils.Formatters
 
 private enum class AppTab(val label: String, val icon: ImageVector) {
-    DASHBOARD("Tableau de bord", Icons.Default.Dashboard),
-    ENTRY("Entrée Stock", Icons.Default.AddBox),
-    CLOTURE("Clôture", Icons.Default.Assessment),
-    ABOUT("À Propos", Icons.Default.Info)
+    DASHBOARD("Tableau de bord", AppIcons.Dashboard),
+    ENTRY("Entrée Stock", AppIcons.AddBox),
+    CLOTURE("Clôture", AppIcons.Assessment),
+    ABOUT("À Propos", AppIcons.Info)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -167,7 +161,7 @@ fun App(stateHolder: StockStateHolder = remember { StockStateHolder() }) {
                                         },
                                         modifier = Modifier.size(32.dp)
                                     ) {
-                                        Icon(Icons.Default.Check, contentDescription = "Valider taux", tint = AmberGold, modifier = Modifier.size(18.dp))
+                                        Icon(AppIcons.Check, contentDescription = "Valider taux", tint = AmberGold, modifier = Modifier.size(18.dp))
                                     }
                                 }
                             } else {
@@ -189,7 +183,7 @@ fun App(stateHolder: StockStateHolder = remember { StockStateHolder() }) {
                                             Text("TAUX DU JOUR", fontSize = 8.sp, color = AmberGold, fontWeight = FontWeight.ExtraBold)
                                             Text("1$ = ${Formatters.formatFC(uiState.taux)}", fontSize = 11.sp, color = Color.White, fontWeight = FontWeight.ExtraBold)
                                         }
-                                        Icon(Icons.Default.Edit, contentDescription = "Modifier le taux", tint = AmberGold, modifier = Modifier.size(14.dp))
+                                        Icon(AppIcons.Edit, contentDescription = "Modifier le taux", tint = AmberGold, modifier = Modifier.size(14.dp))
                                     }
                                 }
                             }

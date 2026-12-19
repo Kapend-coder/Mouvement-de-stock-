@@ -35,7 +35,11 @@ private class InMemoryLocalDatabase : LocalDatabase {
         sales.removeAll { it.articleCode == code }
     }
 
-    override fun loadAllEntries(): List<StockEntry> = entries.toList()
+    override fun loadAllEntries(): List<StockEntry> = entries.sortedWith(
+        compareByDescending<StockEntry> { it.arrivalDate }
+            .thenByDescending { it.createdAt }
+            .thenByDescending { it.id }
+    )
 
     override fun insertEntry(entry: StockEntry) {
         entries.add(entry.copy(id = nextEntryId++))
@@ -167,7 +171,7 @@ class StockBusinessLogicTest {
         assertEquals(13, afterSaleEdit.remainingStock)
 
         // Edit second entry quantity from 6 -> 4
-        val secondEntryId = repo.entries.value.last().id
+        val secondEntryId = repo.entries.value.first { it.note == "Arrivage Vendredi" }.id
         assertTrue(repo.updateEntry(secondEntryId, 4, 26000.0, "2026-06-12", "Ajusté"))
         val afterEntryEdit = repo.computeSummaries().single()
         assertEquals(16, afterEntryEdit.totalIn)

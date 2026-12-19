@@ -21,8 +21,8 @@ class DesktopSqlitePersistenceTest {
             repo1.addOrRestockArticle("B404", "Chaussures Cuir", 4, 85000.0, "2026-06-13", "Lot 2")
             assertTrue(repo1.recordSale("B404", 2, 85000.0, "2026-06-13", "Client cash"))
 
-            val entryId = repo1.entries.value.last().id
-            assertTrue(repo1.updateEntry(entryId, 5, 85000.0, "2026-06-13", "Lot 2 ajusté"))
+            val lot2EntryId = repo1.entries.value.first { it.arrivalDate == "2026-06-13" }.id
+            assertTrue(repo1.updateEntry(lot2EntryId, 5, 85000.0, "2026-06-13", "Lot 2 ajusté"))
             val saleId = repo1.sales.value.single().id
             assertTrue(repo1.updateSale(saleId, 3, 85000.0, "2026-06-13", "Client VIP"))
 
@@ -51,7 +51,8 @@ class DesktopSqlitePersistenceTest {
             // Verify legacy delete entry/sale persistence
             assertTrue(repo2.deleteSale(repo2.sales.value.single().id))
             assertEquals(11, repo2.computeSummaries().single().remainingStock)
-            assertTrue(repo2.deleteEntry(repo2.entries.value.last().id))
+            val lot2ToDelete = repo2.entries.value.first { it.arrivalDate == "2026-06-13" }.id
+            assertTrue(repo2.deleteEntry(lot2ToDelete))
             assertEquals(6, repo2.computeSummaries().single().remainingStock)
         } finally {
             tempDir.deleteRecursively()

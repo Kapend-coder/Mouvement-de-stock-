@@ -70,12 +70,36 @@ jobs:
               -dname "CN=Android Debug,O=Android,C=US"
           fi
 
-      - name: Run unit tests, lint & assembleDebug APK
+      - name: Run Android unit tests
         shell: bash
         run: |
           chmod +x gradlew
-          ./gradlew :composeApp:testDebugUnitTest :composeApp:lintDebug :composeApp:assembleDebug \
-            --no-daemon \
+          ./gradlew :composeApp:testDebugUnitTest \
+            --no-daemon --stacktrace \
+            -PversionCode=${{ steps.vars.outputs.code }} \
+            -PversionName=${{ steps.vars.outputs.version }}
+
+      - name: Print Android test failure report
+        if: failure()
+        shell: bash
+        run: |
+          if [ -d composeApp/build/test-results/testDebugUnitTest ]; then
+            cat composeApp/build/test-results/testDebugUnitTest/TEST-*.xml || true
+          fi
+
+      - name: Run Android lint
+        shell: bash
+        run: |
+          ./gradlew :composeApp:lintDebug \
+            --no-daemon --stacktrace \
+            -PversionCode=${{ steps.vars.outputs.code }} \
+            -PversionName=${{ steps.vars.outputs.version }}
+
+      - name: Build assembleDebug APK
+        shell: bash
+        run: |
+          ./gradlew :composeApp:assembleDebug \
+            --no-daemon --stacktrace \
             -PversionCode=${{ steps.vars.outputs.code }} \
             -PversionName=${{ steps.vars.outputs.version }}
 
@@ -156,6 +180,17 @@ jobs:
           .\gradlew.bat :composeApp:desktopTest --no-daemon --stacktrace "-PversionCode=${{ steps.vars.outputs.code }}" "-PversionName=${{ steps.vars.outputs.version }}"
           if ($LASTEXITCODE -ne 0) {
             throw "Echec tests Desktop (:composeApp:desktopTest)"
+          }
+
+      - name: Print Desktop test failure report
+        if: failure()
+        shell: pwsh
+        run: |
+          if (Test-Path "composeApp\build\test-results\desktopTest") {
+            Get-ChildItem "composeApp\build\test-results\desktopTest\TEST-*.xml" | ForEach-Object {
+              Write-Host "=== $($_.Name) ==="
+              Get-Content $_.FullName
+            }
           }
 
       - name: Build Desktop release distributable

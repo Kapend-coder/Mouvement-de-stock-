@@ -341,10 +341,10 @@ fun DashboardScreen(
                             }
                         }
                     }
-                    if (uiState.selectedDayFilter != null) {
+                    uiState.selectedDayFilter?.let { dayFilter ->
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
-                            "Filtre actif : codes vendus le ${Formatters.formatDateFullWithDay(uiState.selectedDayFilter)}",
+                            "Filtre actif : codes vendus le ${Formatters.formatDateFullWithDay(dayFilter)}",
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
                             color = RoyalBlue

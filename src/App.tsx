@@ -21,7 +21,6 @@ import {
   CodeHistoryModal,
   ConfirmDeleteModal
 } from './components/Modals';
-import { PhoneInstallModal } from './components/PhoneInstallModal';
 
 export default function App() {
   // Core Application State (100% Offline, starts strictly virgin / empty if LocalStorage is empty)
@@ -35,19 +34,6 @@ export default function App() {
   // Pre-fill parameters when user clicks "+ Arrivage" or "+ Vente" from Dashboard
   const [targetCode, setTargetCode] = useState<string>('');
   const [targetMode, setTargetMode] = useState<'entry' | 'sale'>('entry');
-
-  // PWA install prompt & Phone install modal
-  const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
-  const [isPhoneInstallOpen, setIsPhoneInstallOpen] = useState(false);
-
-  useEffect(() => {
-    const handleBeforeInstall = (e: any) => {
-      e.preventDefault();
-      setDeferredPrompt(e);
-    };
-    window.addEventListener('beforeinstallprompt', handleBeforeInstall);
-    return () => window.removeEventListener('beforeinstallprompt', handleBeforeInstall);
-  }, []);
 
   // Modal states
   const [editingEntry, setEditingEntry] = useState<StockEntry | null>(null);
@@ -291,7 +277,6 @@ export default function App() {
       <Header
         taux={taux}
         onTauxChange={(newTaux) => setTaux(newTaux)}
-        onOpenInstallModal={() => setIsPhoneInstallOpen(true)}
       />
 
       {/* Main App Container */}
@@ -456,14 +441,6 @@ export default function App() {
           message={deletingTarget.message}
           onConfirm={handleConfirmDelete}
           onCancel={() => setDeletingTarget(null)}
-        />
-      )}
-
-      {/* Phone Install Modal */}
-      {isPhoneInstallOpen && (
-        <PhoneInstallModal
-          deferredPrompt={deferredPrompt}
-          onClose={() => setIsPhoneInstallOpen(false)}
         />
       )}
     </div>

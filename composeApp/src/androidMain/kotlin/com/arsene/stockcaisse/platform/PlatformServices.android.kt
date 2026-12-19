@@ -180,115 +180,291 @@ actual object PlatformServices {
     ): ActionResult = withContext(Dispatchers.IO) {
         try {
             val safeTaux = if (taux > 0) taux else 2850.0
+            val pageW = 842
+            val pageH = 595
+            val marginX = 28f
+            val tableW = pageW - marginX * 2f
+
+            // 8 columns summing to 786 pt
+            val colWidths = floatArrayOf(82f, 44f, 178f, 64f, 52f, 70f, 148f, 148f)
+            val colLabels = arrayOf(
+                "CODE PRODUIT", "DÉBUT", "ARRIVAGES (DATES & QTÉ)",
+                "TOTAL ENTRÉ", "VENDU", "CLÔTURE (RESTE)",
+                "ARGENT VENDU (FC / USD)", "VALEUR RESTE (FC / USD)"
+            )
+            val colXs = FloatArray(colWidths.size)
+            var curX = marginX
+            for (i in colWidths.indices) {
+                colXs[i] = curX
+                curX += colWidths[i]
+            }
+
             val document = PdfDocument()
-            val pageInfo = PdfDocument.PageInfo.Builder(595, 842, 1).create()
-            var page = document.startPage(pageInfo)
+            var pageNum = 1
+            var page = document.startPage(PdfDocument.PageInfo.Builder(pageW, pageH, pageNum).create())
             var canvas = page.canvas
 
-            val headerPaint = Paint().apply { color = Color.rgb(10, 61, 138) }
-            val titlePaint = Paint().apply {
-                color = Color.WHITE
+            val whiteBg = Paint().apply { color = Color.WHITE }
+            val fillLight = Paint().apply { color = Color.rgb(248, 250, 252) }
+            val fillHeader = Paint().apply { color = Color.rgb(241, 245, 249) }
+            val fillReste = Paint().apply { color = Color.rgb(239, 246, 255) }
+            val fillFooter = Paint().apply { color = Color.rgb(226, 232, 240) }
+            val fillAmber = Paint().apply { color = Color.rgb(254, 243, 199) }
+            val strokeSlate = Paint().apply {
+                color = Color.rgb(203, 213, 225)
+                style = Paint.Style.STROKE
+                strokeWidth = 0.7f
+            }
+            val strokeGold = Paint().apply {
+                color = Color.rgb(245, 158, 11)
+                strokeWidth = 2.2f
+            }
+            val titlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.rgb(10, 61, 138)
                 textSize = 15f
                 typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
             }
-            val subTitlePaint = Paint().apply {
-                color = Color.rgb(254, 243, 199)
-                textSize = 10f
+            val subPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.rgb(71, 85, 105)
+                textSize = 8.5f
             }
-            val sectionPaint = Paint().apply {
+            val headTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.rgb(15, 23, 42)
+                textSize = 7.4f
+                typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            }
+            val cellPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.rgb(30, 41, 59)
+                textSize = 7.6f
+            }
+            val boldBluePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = Color.rgb(10, 61, 138)
-                textSize = 11.5f
+                textSize = 7.8f
                 typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
             }
-            val textPaint = Paint().apply {
-                color = Color.rgb(15, 23, 42)
-                textSize = 9.5f
+            val boldGreenPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.rgb(21, 128, 61)
+                textSize = 7.6f
+                typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
             }
-            val boldPaint = Paint().apply {
+            val boldInkPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = Color.rgb(15, 23, 42)
-                textSize = 9.5f
+                textSize = 7.8f
+                typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            }
+            val amberTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.rgb(146, 64, 14)
+                textSize = 8f
                 typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
             }
 
-            canvas.drawRect(0f, 0f, 595f, 76f, headerPaint)
-            canvas.drawText("STOCK & CAISSE PRO • BILAN OFFICIEL", 30f, 34f, titlePaint)
-            canvas.drawText(
-                "Date : ${Formatters.formatDateFullWithDay(reportDateIso)}   |   Taux : 1 $ = ${Formatters.formatFC(safeTaux)}",
-                30f,
-                56f,
-                subTitlePaint
-            )
-
-            var y = 102f
-            canvas.drawText("SUIVI HEBDOMADAIRE (LUNDI AU SAMEDI)", 30f, y, sectionPaint)
-            y += 18f
-
-            val weekDays = Formatters.getCurrentWeekMondayToSaturday(reportDateIso)
-            weekDays.forEach { day ->
-                val daySales = sales.filter { it.saleDate == day.isoDate }
-                val qty = daySales.sumOf { it.quantitySold }
-                val fc = daySales.sumOf { it.quantitySold * it.salePriceFC }
-                val label = if (day.isSaturday) "Samedi ${day.fullDateFr} (Clôture)" else "${day.dayName} ${day.fullDateFr}"
-                canvas.drawText(label, 34f, y, if (day.isSaturday) boldPaint else textPaint)
-                canvas.drawText("$qty pcs", 280f, y, textPaint)
-                canvas.drawText(Formatters.formatFC(fc), 360f, y, textPaint)
-                canvas.drawText(Formatters.formatUSD(fc / safeTaux), 475f, y, textPaint)
-                y += 16f
+            fun drawHeaderAndMeta() {
+                canvas.drawRect(0f, 0f, pageW.toFloat(), pageH.toFloat(), whiteBg)
+                canvas.drawText("MOUVEMENT DE STOCK BOUTIQUE PRO - LUBUMBASHI", marginX, 34f, titlePaint)
+                canvas.drawText(
+                    "RAPPORT OFFICIEL DE GESTION DE STOCK & CLÔTURE HEBDOMADAIRE (FIN SAMEDI)",
+                    marginX,
+                    48f,
+                    subPaint
+                )
+                // Date & Rate box on right
+                val boxLeft = pageW - marginX - 245f
+                canvas.drawRect(boxLeft, 18f, pageW - marginX, 56f, fillLight)
+                canvas.drawRect(boxLeft, 18f, pageW - marginX, 56f, strokeSlate)
+                canvas.drawText("Date : ${Formatters.formatDateFullWithDay(reportDateIso)}", boxLeft + 8f, 33f, boldInkPaint)
+                canvas.drawText("Taux appliqué : 1 $ = ${Formatters.formatFC(safeTaux)}", boxLeft + 8f, 48f, subPaint)
+                // Gold divider
+                canvas.drawLine(marginX, 64f, pageW - marginX, 64f, strokeGold)
             }
 
-            val totalSold = summaries.sumOf { it.totalSold }
-            val totalRemaining = summaries.sumOf { it.remainingStock }
-            val totalSalesFC = summaries.sumOf { it.totalSalesFC }
-            val totalRemainingFC = summaries.sumOf { it.remainingValueFC }
-
-            y += 8f
-            canvas.drawText(
-                "FIN SAMEDI : $totalSold pcs vendues | Recettes : ${Formatters.formatFC(totalSalesFC)} (${Formatters.formatUSD(totalSalesFC / safeTaux)})",
-                30f,
-                y,
-                boldPaint
-            )
-            y += 15f
-            canvas.drawText(
-                "RESTE EN STOCK : $totalRemaining pcs | Valeur : ${Formatters.formatFC(totalRemainingFC)} (${Formatters.formatUSD(totalRemainingFC / safeTaux)})",
-                30f,
-                y,
-                boldPaint
-            )
-
-            y += 28f
-            canvas.drawText("MOUVEMENT DE STOCK PAR CODE", 30f, y, sectionPaint)
-            y += 18f
-            canvas.drawText("CODE", 30f, y, boldPaint)
-            canvas.drawText("ARTICLE", 95f, y, boldPaint)
-            canvas.drawText("INIT", 290f, y, boldPaint)
-            canvas.drawText("VENDU", 335f, y, boldPaint)
-            canvas.drawText("RESTE", 390f, y, boldPaint)
-            canvas.drawText("RECETTES FC", 450f, y, boldPaint)
-            y += 14f
-
-            var pageNum = 1
-            summaries.forEach { s ->
-                if (y > 790f) {
-                    document.finishPage(page)
-                    pageNum++
-                    val nextInfo = PdfDocument.PageInfo.Builder(595, 842, pageNum).create()
-                    page = document.startPage(nextInfo)
-                    canvas = page.canvas
-                    y = 40f
+            fun drawTableHead(topY: Float): Float {
+                val h = 24f
+                canvas.drawRect(marginX, topY, marginX + tableW, topY + h, fillHeader)
+                canvas.drawRect(marginX, topY, marginX + tableW, topY + h, strokeSlate)
+                for (i in colWidths.indices) {
+                    if (i > 0) canvas.drawLine(colXs[i], topY, colXs[i], topY + h, strokeSlate)
+                    val textW = headTextPaint.measureText(colLabels[i])
+                    val tx = (colXs[i] + (colWidths[i] - textW) / 2f).coerceAtLeast(colXs[i] + 3f)
+                    canvas.drawText(colLabels[i], tx, topY + 15f, headTextPaint)
                 }
-                val desc = if (s.description.length > 28) s.description.take(27) + "…" else s.description
-                canvas.drawText(s.code, 30f, y, boldPaint)
-                canvas.drawText(desc, 95f, y, textPaint)
-                canvas.drawText(s.initialStock.toString(), 295f, y, textPaint)
-                canvas.drawText(s.totalSold.toString(), 342f, y, textPaint)
-                canvas.drawText(s.remainingStock.toString(), 395f, y, boldPaint)
-                canvas.drawText(Formatters.formatFC(s.totalSalesFC), 450f, y, textPaint)
-                y += 15f
+                return topY + h
             }
 
+            drawHeaderAndMeta()
+            var y = 76f
+
+            val isExample = summaries.isEmpty()
+            if (isExample) {
+                canvas.drawRect(marginX, y, marginX + tableW, y + 20f, fillAmber)
+                canvas.drawRect(marginX, y, marginX + tableW, y + 20f, strokeSlate)
+                canvas.drawText(
+                    "MODE MODÈLE D'EXEMPLE : Votre stock actuel est vierge. Voici un aperçu du format officiel de clôture.",
+                    marginX + 10f,
+                    y + 13f,
+                    amberTextPaint
+                )
+                y += 28f
+            }
+
+            y = drawTableHead(y)
+
+            data class PdfRow(
+                val code: String,
+                val init: String,
+                val arrivages: String,
+                val totalIn: String,
+                val sold: String,
+                val reste: String,
+                val soldFC: String,
+                val soldUSD: String,
+                val resteFC: String,
+                val resteUSD: String
+            )
+
+            val rows = if (isExample) {
+                val exSalesFC = 200000.0
+                val exResteFC = 250000.0
+                listOf(
+                    PdfRow(
+                        code = "Ex: 2530 (Modèle)",
+                        init = "0",
+                        arrivages = "06/10: +12 pcs, 08/10: +6 pcs",
+                        totalIn = "18",
+                        sold = "8",
+                        reste = "10",
+                        soldFC = Formatters.formatFC(exSalesFC),
+                        soldUSD = "(~${Formatters.formatUSD(exSalesFC / safeTaux)})",
+                        resteFC = Formatters.formatFC(exResteFC),
+                        resteUSD = "(~${Formatters.formatUSD(exResteFC / safeTaux)})"
+                    )
+                )
+            } else {
+                summaries.map { s ->
+                    PdfRow(
+                        code = "CODE ${s.code}",
+                        init = s.initialStock.toString(),
+                        arrivages = s.arrivagesFormatted.ifBlank { "Aucun" },
+                        totalIn = s.totalIn.toString(),
+                        sold = s.totalSold.toString(),
+                        reste = s.remainingStock.toString(),
+                        soldFC = Formatters.formatFC(s.totalSalesFC),
+                        soldUSD = "(~${Formatters.formatUSD(s.totalSalesUSD)})",
+                        resteFC = Formatters.formatFC(s.remainingValueFC),
+                        resteUSD = "(~${Formatters.formatUSD(s.remainingValueUSD)})"
+                    )
+                }
+            }
+
+            val grandTotalIn = if (isExample) 18 else summaries.sumOf { it.totalIn }
+            val grandTotalSold = if (isExample) 8 else summaries.sumOf { it.totalSold }
+            val grandTotalRemaining = if (isExample) 10 else summaries.sumOf { it.remainingStock }
+            val grandTotalSalesFC = if (isExample) 200000.0 else summaries.sumOf { it.totalSalesFC }
+            val grandTotalRemainingFC = if (isExample) 250000.0 else summaries.sumOf { it.remainingValueFC }
+            val grandTotalSalesUSD = grandTotalSalesFC / safeTaux
+            val grandTotalRemainingUSD = grandTotalRemainingFC / safeTaux
+
+            val pagesList = mutableListOf<PdfDocument.Page>()
+            fun finishCurrentPageAndStartNext() {
+                document.finishPage(page)
+                pageNum++
+                page = document.startPage(PdfDocument.PageInfo.Builder(pageW, pageH, pageNum).create())
+                canvas = page.canvas
+                drawHeaderAndMeta()
+                y = drawTableHead(76f)
+            }
+
+            fun drawPageFooter(pageIndex: Int) {
+                canvas.drawLine(marginX, pageH - 26f, pageW - marginX, pageH - 26f, strokeSlate)
+                canvas.drawText("Généré par App Pro de KAPEND Arsène - 100% Offline", marginX, pageH - 13f, subPaint)
+                val midText = "Édition Lubumbashi - Système autonome sans connexion internet"
+                canvas.drawText(midText, (pageW - subPaint.measureText(midText)) / 2f, pageH - 13f, subPaint)
+                val pTxt = "Page $pageIndex"
+                canvas.drawText(pTxt, pageW - marginX - subPaint.measureText(pTxt), pageH - 13f, subPaint)
+            }
+
+            rows.forEachIndexed { idx, row ->
+                val arrLines = wrapPdfText(row.arrivages, 35).take(3)
+                val rowH = (arrLines.size * 11f + 12f).coerceAtLeast(28f)
+                if (y + rowH > pageH - 72f) {
+                    drawPageFooter(pageNum)
+                    finishCurrentPageAndStartNext()
+                }
+                if (idx % 2 == 1) {
+                    canvas.drawRect(marginX, y, marginX + tableW, y + rowH, fillLight)
+                }
+                // Highlighted CLOTURE column
+                canvas.drawRect(colXs[5], y, colXs[5] + colWidths[5], y + rowH, fillReste)
+                canvas.drawRect(marginX, y, marginX + tableW, y + rowH, strokeSlate)
+                for (i in 1 until colWidths.size) {
+                    canvas.drawLine(colXs[i], y, colXs[i], y + rowH, strokeSlate)
+                }
+                val midY = y + rowH / 2f + 3f
+                canvas.drawText(row.code.take(18), colXs[0] + 5f, midY, boldBluePaint)
+                canvas.drawText(row.init, colXs[1] + (colWidths[1] - cellPaint.measureText(row.init)) / 2f, midY, cellPaint)
+                arrLines.forEachIndexed { lineIdx, line ->
+                    canvas.drawText(line, colXs[2] + 5f, y + 12f + lineIdx * 10.5f, cellPaint)
+                }
+                canvas.drawText(row.totalIn, colXs[3] + (colWidths[3] - boldInkPaint.measureText(row.totalIn)) / 2f, midY, boldInkPaint)
+                canvas.drawText(row.sold, colXs[4] + (colWidths[4] - cellPaint.measureText(row.sold)) / 2f, midY, cellPaint)
+                canvas.drawText(row.reste, colXs[5] + (colWidths[5] - boldBluePaint.measureText(row.reste)) / 2f, midY, boldBluePaint)
+
+                canvas.drawText(row.soldFC, colXs[6] + colWidths[6] - boldGreenPaint.measureText(row.soldFC) - 6f, y + 12f, boldGreenPaint)
+                canvas.drawText(row.soldUSD, colXs[6] + colWidths[6] - subPaint.measureText(row.soldUSD) - 6f, y + 23f, subPaint)
+
+                canvas.drawText(row.resteFC, colXs[7] + colWidths[7] - boldInkPaint.measureText(row.resteFC) - 6f, y + 12f, boldInkPaint)
+                canvas.drawText(row.resteUSD, colXs[7] + colWidths[7] - subPaint.measureText(row.resteUSD) - 6f, y + 23f, subPaint)
+                y += rowH
+            }
+
+            // Footer Total row: FIN SAMEDI (TOTAL)
+            val totH = 28f
+            if (y + totH + 46f > pageH - 36f) {
+                drawPageFooter(pageNum)
+                finishCurrentPageAndStartNext()
+            }
+            canvas.drawRect(marginX, y, marginX + tableW, y + totH, fillFooter)
+            canvas.drawRect(marginX, y, marginX + tableW, y + totH, strokeSlate)
+            for (i in 1 until colWidths.size) {
+                canvas.drawLine(colXs[i], y, colXs[i], y + totH, strokeSlate)
+            }
+            val totMidY = y + 17f
+            canvas.drawText("FIN SAMEDI (TOT.)", colXs[0] + 5f, totMidY, boldInkPaint)
+            canvas.drawText("-", colXs[1] + colWidths[1] / 2f - 2f, totMidY, boldInkPaint)
+            canvas.drawText("${if (isExample) 1 else summaries.size} CODE(S)", colXs[2] + 8f, totMidY, boldInkPaint)
+            val tInStr = "$grandTotalIn pcs"
+            canvas.drawText(tInStr, colXs[3] + (colWidths[3] - boldInkPaint.measureText(tInStr)) / 2f, totMidY, boldInkPaint)
+            val tSoldStr = "$grandTotalSold pcs"
+            canvas.drawText(tSoldStr, colXs[4] + (colWidths[4] - boldInkPaint.measureText(tSoldStr)) / 2f, totMidY, boldInkPaint)
+            val tRemStr = "$grandTotalRemaining pcs"
+            canvas.drawText(tRemStr, colXs[5] + (colWidths[5] - boldBluePaint.measureText(tRemStr)) / 2f, totMidY, boldBluePaint)
+
+            val gSoldFC = Formatters.formatFC(grandTotalSalesFC)
+            val gSoldUSD = Formatters.formatUSD(grandTotalSalesUSD)
+            canvas.drawText(gSoldFC, colXs[6] + colWidths[6] - boldGreenPaint.measureText(gSoldFC) - 6f, y + 12f, boldGreenPaint)
+            canvas.drawText(gSoldUSD, colXs[6] + colWidths[6] - subPaint.measureText(gSoldUSD) - 6f, y + 23f, subPaint)
+
+            val gRemFC = Formatters.formatFC(grandTotalRemainingFC)
+            val gRemUSD = Formatters.formatUSD(grandTotalRemainingUSD)
+            canvas.drawText(gRemFC, colXs[7] + colWidths[7] - boldInkPaint.measureText(gRemFC) - 6f, y + 12f, boldInkPaint)
+            canvas.drawText(gRemUSD, colXs[7] + colWidths[7] - subPaint.measureText(gRemUSD) - 6f, y + 23f, subPaint)
+            y += totH + 14f
+
+            // Synthesis box
+            canvas.drawRect(marginX, y, marginX + tableW, y + 34f, fillLight)
+            canvas.drawRect(marginX, y, marginX + tableW, y + 34f, strokeSlate)
+            canvas.drawText("SYNTHÈSE DE LA BOUTIQUE :", marginX + 10f, y + 13f, boldBluePaint)
+            canvas.drawText(
+                "Articles en stock : $grandTotalRemaining pièces   |   Recettes encaissées : $gSoldFC ($gSoldUSD)   |   Valeur marchandise active : $gRemFC ($gRemUSD)",
+                marginX + 10f,
+                y + 26f,
+                cellPaint
+            )
+
+            drawPageFooter(pageNum)
+            pagesList.add(page)
             document.finishPage(page)
-            val file = File(AndroidPlatformBridge.getReportsDirectory(), "Bilan_StockCaisse_$reportDateIso.pdf")
+
+            val file = File(AndroidPlatformBridge.getReportsDirectory(), "Cloture_Stock_Lubumbashi_$reportDateIso.pdf")
             FileOutputStream(file).use { out -> document.writeTo(out) }
             document.close()
 
@@ -297,6 +473,20 @@ actual object PlatformServices {
         } catch (e: Exception) {
             ActionResult(false, "Erreur PDF : ${e.message}")
         }
+    }
+
+    private fun wrapPdfText(text: String, maxCharsPerLine: Int): List<String> {
+        if (text.length <= maxCharsPerLine) return listOf(text)
+        val result = mutableListOf<String>()
+        var remaining = text
+        while (remaining.length > maxCharsPerLine) {
+            var splitIdx = remaining.lastIndexOf(' ', maxCharsPerLine)
+            if (splitIdx <= 0) splitIdx = maxCharsPerLine
+            result.add(remaining.substring(0, splitIdx).trim())
+            remaining = remaining.substring(splitIdx).trim()
+        }
+        if (remaining.isNotEmpty()) result.add(remaining)
+        return result
     }
 
     actual suspend fun exportExcelReport(

@@ -15,6 +15,17 @@ data class Article(
 )
 
 @Serializable
+data class StockEntry(
+    val id: Long = 0L,
+    val articleCode: String,
+    val quantity: Int,
+    val unitPriceFC: Double,
+    val arrivalDate: String,
+    val note: String = "",
+    val createdAt: Long = 0L
+)
+
+@Serializable
 data class Sale(
     val id: Long = 0L,
     val articleCode: String,
@@ -30,12 +41,17 @@ data class ArticleStockSummary(
     val description: String,
     val arrivalDate: String,
     val arrivalDateLabel: String,
+    val arrivagesFormatted: String,
+    val entries: List<StockEntry> = emptyList(),
     val initialStock: Int,
+    val totalIn: Int,
     val totalSold: Int,
     val remainingStock: Int,
     val unitPriceFC: Double,
     val totalSalesFC: Double,
+    val totalSalesUSD: Double,
     val remainingValueFC: Double,
+    val remainingValueUSD: Double,
     val note: String
 )
 
@@ -56,6 +72,7 @@ data class BackupPayload(
     val tauxChange: Double,
     val license: LicenseInfo = LicenseInfo(),
     val articles: List<Article>,
+    val entries: List<StockEntry> = emptyList(),
     val sales: List<Sale>
 )
 
@@ -66,7 +83,9 @@ data class WeekDaySummary(
     val isSaturday: Boolean,
     val isToday: Boolean,
     val piecesSold: Int,
-    val totalFC: Double
+    val piecesIn: Int = 0,
+    val totalFC: Double,
+    val totalUSD: Double = 0.0
 )
 
 data class ActionResult(

@@ -1,14 +1,13 @@
 import React, { useState } from 'react';
 import { AppLogo } from './AppLogo';
-import { Check, Edit2, ShieldCheck, DollarSign, Smartphone } from 'lucide-react';
+import { Check, Edit2, DollarSign } from 'lucide-react';
 
 interface HeaderProps {
   taux: number;
   onTauxChange: (newTaux: number) => void;
-  onOpenInstallModal: () => void;
 }
 
-export const Header: React.FC<HeaderProps> = ({ taux, onTauxChange, onOpenInstallModal }) => {
+export const Header: React.FC<HeaderProps> = ({ taux, onTauxChange }) => {
   const [isEditingTaux, setIsEditingTaux] = useState(false);
   const [tempTaux, setTempTaux] = useState(taux.toString());
 
@@ -58,29 +57,10 @@ export const Header: React.FC<HeaderProps> = ({ taux, onTauxChange, onOpenInstal
               </div>
             </div>
 
-            {/* Install Button Mobile */}
-            <div className="sm:hidden flex items-center gap-2">
-              <button
-                onClick={onOpenInstallModal}
-                className="flex items-center gap-1.5 bg-amber-500 hover:bg-amber-600 active:scale-95 text-slate-950 font-black px-2.5 py-1.5 rounded-xl text-xs shadow-md cursor-pointer"
-              >
-                <Smartphone className="w-4 h-4 stroke-[2.5]" />
-                <span>Installer</span>
-              </button>
-            </div>
           </div>
 
-          {/* Right Header Widget: Install Button Desktop + Taux du jour */}
+          {/* Right Header Widget: Taux du jour */}
           <div className="w-full sm:w-auto flex items-center justify-between sm:justify-end gap-2.5">
-            <button
-              onClick={onOpenInstallModal}
-              className="hidden sm:flex items-center gap-2 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 active:scale-95 text-slate-950 font-black text-xs px-3.5 py-2 rounded-xl shadow-md transition cursor-pointer"
-              title="Installer sur votre téléphone Android"
-            >
-              <Smartphone className="w-4 h-4 stroke-[2.5]" />
-              <span>INSTALLER SUR TÉLÉPHONE</span>
-            </button>
-
             {/* Taux du jour Widget */}
             <div className="flex-1 sm:flex-none flex items-center justify-between sm:justify-end gap-2 bg-[#082f6c] px-3.5 py-1.5 rounded-xl border border-blue-700/60 shadow-inner">
               <div className="flex items-center gap-1.5 text-xs text-blue-200">

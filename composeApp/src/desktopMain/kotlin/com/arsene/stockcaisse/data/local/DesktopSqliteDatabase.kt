@@ -4,6 +4,7 @@ import com.arsene.stockcaisse.data.model.Article
 import com.arsene.stockcaisse.data.model.BackupPayload
 import com.arsene.stockcaisse.data.model.LicenseInfo
 import com.arsene.stockcaisse.data.model.Sale
+import com.arsene.stockcaisse.data.model.StockEntry
 import java.io.File
 import java.sql.Connection
 import java.sql.DriverManager
@@ -29,6 +30,8 @@ class DesktopSqliteDatabase(dbFile: File = defaultDatabaseFile()) : LocalDatabas
         openConnection().use { conn ->
             conn.createStatement().use { st ->
                 st.execute(DatabaseSchema.CREATE_ARTICLES_TABLE)
+                st.execute(DatabaseSchema.CREATE_ENTRIES_TABLE)
+                st.execute(DatabaseSchema.CREATE_ENTRIES_INDEX)
                 st.execute(DatabaseSchema.CREATE_SALES_TABLE)
                 st.execute(DatabaseSchema.CREATE_SALES_INDEX)
                 st.execute(DatabaseSchema.CREATE_SETTINGS_TABLE)
@@ -98,6 +101,81 @@ class DesktopSqliteDatabase(dbFile: File = defaultDatabaseFile()) : LocalDatabas
         }
     }
 
+    override fun loadAllEntries(): List<StockEntry> {
+        val list = mutableListOf<StockEntry>()
+        openConnection().use { conn ->
+            conn.createStatement().use { st ->
+                st.executeQuery(
+                    "SELECT id, article_code, quantity, unit_price_fc, arrival_date, note, created_at FROM entries ORDER BY arrival_date DESC, created_at DESC, id DESC"
+                ).use { rs ->
+                    while (rs.next()) {
+                        list.add(
+                            StockEntry(
+                                id = rs.getLong(1),
+                                articleCode = rs.getString(2),
+                                quantity = rs.getInt(3),
+                                unitPriceFC = rs.getDouble(4),
+                                arrivalDate = rs.getString(5),
+                                note = rs.getString(6) ?: "",
+                                createdAt = rs.getLong(7)
+                            )
+                        )
+                    }
+                }
+            }
+        }
+        return list
+    }
+
+    override fun insertEntry(entry: StockEntry) {
+        openConnection().use { conn ->
+            conn.prepareStatement(
+                "INSERT INTO entries(article_code, quantity, unit_price_fc, arrival_date, note, created_at) VALUES(?, ?, ?, ?, ?, ?)"
+            ).use { ps ->
+                ps.setString(1, entry.articleCode)
+                ps.setInt(2, entry.quantity)
+                ps.setDouble(3, entry.unitPriceFC)
+                ps.setString(4, entry.arrivalDate)
+                ps.setString(5, entry.note)
+                ps.setLong(6, entry.createdAt)
+                ps.executeUpdate()
+            }
+        }
+    }
+
+    override fun updateEntry(entry: StockEntry) {
+        openConnection().use { conn ->
+            conn.prepareStatement(
+                "UPDATE entries SET quantity = ?, unit_price_fc = ?, arrival_date = ?, note = ? WHERE id = ?"
+            ).use { ps ->
+                ps.setInt(1, entry.quantity)
+                ps.setDouble(2, entry.unitPriceFC)
+                ps.setString(3, entry.arrivalDate)
+                ps.setString(4, entry.note)
+                ps.setLong(5, entry.id)
+                ps.executeUpdate()
+            }
+        }
+    }
+
+    override fun deleteEntry(id: Long) {
+        openConnection().use { conn ->
+            conn.prepareStatement("DELETE FROM entries WHERE id = ?").use { ps ->
+                ps.setLong(1, id)
+                ps.executeUpdate()
+            }
+        }
+    }
+
+    override fun deleteEntriesForArticle(code: String) {
+        openConnection().use { conn ->
+            conn.prepareStatement("DELETE FROM entries WHERE article_code = ?").use { ps ->
+                ps.setString(1, code)
+                ps.executeUpdate()
+            }
+        }
+    }
+
     override fun loadAllSales(): List<Sale> {
         val list = mutableListOf<Sale>()
         openConnection().use { conn ->
@@ -140,6 +218,30 @@ class DesktopSqliteDatabase(dbFile: File = defaultDatabaseFile()) : LocalDatabas
         }
     }
 
+    override fun updateSale(sale: Sale) {
+        openConnection().use { conn ->
+            conn.prepareStatement(
+                "UPDATE sales SET quantity_sold = ?, sale_price_fc = ?, sale_date = ?, note = ? WHERE id = ?"
+            ).use { ps ->
+                ps.setInt(1, sale.quantitySold)
+                ps.setDouble(2, sale.salePriceFC)
+                ps.setString(3, sale.saleDate)
+                ps.setString(4, sale.note)
+                ps.setLong(5, sale.id)
+                ps.executeUpdate()
+            }
+        }
+    }
+
+    override fun deleteSale(id: Long) {
+        openConnection().use { conn ->
+            conn.prepareStatement("DELETE FROM sales WHERE id = ?").use { ps ->
+                ps.setLong(1, id)
+                ps.executeUpdate()
+            }
+        }
+    }
+
     override fun resetWeeklySales() {
         openConnection().use { conn ->
             conn.createStatement().use { st ->
@@ -154,6 +256,7 @@ class DesktopSqliteDatabase(dbFile: File = defaultDatabaseFile()) : LocalDatabas
             try {
                 conn.createStatement().use { st ->
                     st.executeUpdate("DELETE FROM sales")
+                    st.executeUpdate("DELETE FROM entries")
                     st.executeUpdate("DELETE FROM articles")
                 }
                 conn.commit()
@@ -196,6 +299,7 @@ class DesktopSqliteDatabase(dbFile: File = defaultDatabaseFile()) : LocalDatabas
             try {
                 conn.createStatement().use { st ->
                     st.executeUpdate("DELETE FROM sales")
+                    st.executeUpdate("DELETE FROM entries")
                     st.executeUpdate("DELETE FROM articles")
                 }
                 conn.prepareStatement(
@@ -209,6 +313,33 @@ class DesktopSqliteDatabase(dbFile: File = defaultDatabaseFile()) : LocalDatabas
                         ps.setString(5, a.arrivalDate)
                         ps.setString(6, a.note)
                         ps.setLong(7, a.createdAt)
+                        ps.executeUpdate()
+                    }
+                }
+                val entriesToInsert = if (payload.entries.isNotEmpty()) {
+                    payload.entries
+                } else {
+                    payload.articles.filter { it.initialStock > 0 }.map { a ->
+                        StockEntry(
+                            articleCode = a.code,
+                            quantity = a.initialStock,
+                            unitPriceFC = a.priceFC,
+                            arrivalDate = a.arrivalDate,
+                            note = a.note,
+                            createdAt = a.createdAt
+                        )
+                    }
+                }
+                conn.prepareStatement(
+                    "INSERT INTO entries(article_code, quantity, unit_price_fc, arrival_date, note, created_at) VALUES(?, ?, ?, ?, ?, ?)"
+                ).use { ps ->
+                    entriesToInsert.forEach { e ->
+                        ps.setString(1, e.articleCode)
+                        ps.setInt(2, e.quantity)
+                        ps.setDouble(3, e.unitPriceFC)
+                        ps.setString(4, e.arrivalDate)
+                        ps.setString(5, e.note)
+                        ps.setLong(6, e.createdAt)
                         ps.executeUpdate()
                     }
                 }

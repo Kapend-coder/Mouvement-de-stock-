@@ -680,11 +680,11 @@ fun DashboardScreen(
                                     textAlign = TextAlign.End,
                                     color = SlateInk
                                 )
-                                Column(modifier = Modifier.width(132.dp).padding(end = 6.dp), horizontalAlignment = TextAlign.End) {
+                                Column(modifier = Modifier.width(132.dp).padding(end = 6.dp), horizontalAlignment = Alignment.End) {
                                     Text(Formatters.formatFC(s.totalSalesFC), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = EmeraldGreen)
                                     Text("≈ ${Formatters.formatUSD(s.totalSalesUSD)}", fontSize = 9.5.sp, color = SlateMuted)
                                 }
-                                Column(modifier = Modifier.width(132.dp).padding(end = 6.dp), horizontalAlignment = TextAlign.End) {
+                                Column(modifier = Modifier.width(132.dp).padding(end = 6.dp), horizontalAlignment = Alignment.End) {
                                     Text(Formatters.formatFC(s.remainingValueFC), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = RoyalBlue)
                                     Text("≈ ${Formatters.formatUSD(s.remainingValueUSD)}", fontSize = 9.5.sp, color = SlateMuted)
                                 }
@@ -776,11 +776,11 @@ fun DashboardScreen(
                                 textAlign = TextAlign.Center
                             )
                             Spacer(modifier = Modifier.width(92.dp))
-                            Column(modifier = Modifier.width(132.dp).padding(end = 6.dp), horizontalAlignment = TextAlign.End) {
+                            Column(modifier = Modifier.width(132.dp).padding(end = 6.dp), horizontalAlignment = Alignment.End) {
                                 Text(Formatters.formatFC(fSalesFC), fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFFA7F3D0))
                                 Text(Formatters.formatUSD(fSalesUSD), fontSize = 9.5.sp, color = Color(0xFFD1FAE5))
                             }
-                            Column(modifier = Modifier.width(132.dp).padding(end = 6.dp), horizontalAlignment = TextAlign.End) {
+                            Column(modifier = Modifier.width(132.dp).padding(end = 6.dp), horizontalAlignment = Alignment.End) {
                                 Text(Formatters.formatFC(fRemFC), fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = AmberGold)
                                 Text(Formatters.formatUSD(fRemUSD), fontSize = 9.5.sp, color = AmberSoft)
                             }

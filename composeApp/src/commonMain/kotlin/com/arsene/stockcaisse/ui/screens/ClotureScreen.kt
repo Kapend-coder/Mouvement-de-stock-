@@ -288,11 +288,11 @@ fun ClotureScreen(
                                 Text("18", modifier = Modifier.width(78.dp), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
                                 Text("8", modifier = Modifier.width(60.dp), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = EmeraldGreen, textAlign = TextAlign.Center)
                                 Text("10", modifier = Modifier.width(88.dp).background(RoyalBlueSoft, RoundedCornerShape(4.dp)).padding(vertical = 3.dp), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = RoyalBlue, textAlign = TextAlign.Center)
-                                Column(modifier = Modifier.width(135.dp).padding(end = 6.dp), horizontalAlignment = TextAlign.End) {
+                                Column(modifier = Modifier.width(135.dp).padding(end = 6.dp), horizontalAlignment = Alignment.End) {
                                     Text(Formatters.formatFC(200000.0), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = EmeraldGreen)
                                     Text("≈ ${Formatters.formatUSD(200000.0 / safeTaux)}", fontSize = 9.5.sp, color = SlateMuted)
                                 }
-                                Column(modifier = Modifier.width(135.dp).padding(end = 6.dp), horizontalAlignment = TextAlign.End) {
+                                Column(modifier = Modifier.width(135.dp).padding(end = 6.dp), horizontalAlignment = Alignment.End) {
                                     Text(Formatters.formatFC(250000.0), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = SlateInk)
                                     Text("≈ ${Formatters.formatUSD(250000.0 / safeTaux)}", fontSize = 9.5.sp, color = SlateMuted)
                                 }
@@ -319,11 +319,11 @@ fun ClotureScreen(
                                         color = if (s.remainingStock == 0) CrimsonRed else RoyalBlue,
                                         textAlign = TextAlign.Center
                                     )
-                                    Column(modifier = Modifier.width(135.dp).padding(end = 6.dp), horizontalAlignment = TextAlign.End) {
+                                    Column(modifier = Modifier.width(135.dp).padding(end = 6.dp), horizontalAlignment = Alignment.End) {
                                         Text(Formatters.formatFC(s.totalSalesFC), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = EmeraldGreen)
                                         Text("≈ ${Formatters.formatUSD(s.totalSalesUSD)}", fontSize = 9.5.sp, color = SlateMuted)
                                     }
-                                    Column(modifier = Modifier.width(135.dp).padding(end = 6.dp), horizontalAlignment = TextAlign.End) {
+                                    Column(modifier = Modifier.width(135.dp).padding(end = 6.dp), horizontalAlignment = Alignment.End) {
                                         Text(Formatters.formatFC(s.remainingValueFC), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = SlateInk)
                                         Text("≈ ${Formatters.formatUSD(s.remainingValueUSD)}", fontSize = 9.5.sp, color = SlateMuted)
                                     }
@@ -349,11 +349,11 @@ fun ClotureScreen(
                             Text("$gTotalIn pcs", modifier = Modifier.width(78.dp), fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, color = Color.White, textAlign = TextAlign.Center)
                             Text("$gTotalSold pcs", modifier = Modifier.width(60.dp), fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFFA7F3D0), textAlign = TextAlign.Center)
                             Text("$gTotalRem pcs", modifier = Modifier.width(88.dp), fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = AmberGold, textAlign = TextAlign.Center)
-                            Column(modifier = Modifier.width(135.dp).padding(end = 6.dp), horizontalAlignment = TextAlign.End) {
+                            Column(modifier = Modifier.width(135.dp).padding(end = 6.dp), horizontalAlignment = Alignment.End) {
                                 Text(Formatters.formatFC(gSalesFC), fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFFA7F3D0))
                                 Text(Formatters.formatUSD(gSalesFC / safeTaux), fontSize = 9.5.sp, color = Color(0xFFD1FAE5))
                             }
-                            Column(modifier = Modifier.width(135.dp).padding(end = 6.dp), horizontalAlignment = TextAlign.End) {
+                            Column(modifier = Modifier.width(135.dp).padding(end = 6.dp), horizontalAlignment = Alignment.End) {
                                 Text(Formatters.formatFC(gRemFC), fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, color = AmberGold)
                                 Text(Formatters.formatUSD(gRemFC / safeTaux), fontSize = 9.5.sp, color = AmberSoft)
                             }

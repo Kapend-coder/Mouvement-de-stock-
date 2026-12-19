@@ -569,7 +569,7 @@ fun AddEntryScreen(
                                             Text(Formatters.formatDateFullWithDay(e.arrivalDate), modifier = Modifier.width(175.dp), fontSize = 10.5.sp, fontWeight = FontWeight.Bold, color = dateColor)
                                             Text(e.articleCode, modifier = Modifier.width(78.dp), fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, color = RoyalBlue, textAlign = TextAlign.Center)
                                             Text("+${e.quantity}", modifier = Modifier.width(64.dp), fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFFB45309), textAlign = TextAlign.Center)
-                                            Column(modifier = Modifier.width(126.dp), horizontalAlignment = TextAlign.End) {
+                                            Column(modifier = Modifier.width(126.dp), horizontalAlignment = Alignment.End) {
                                                 Text(Formatters.formatFC(amountFC), fontSize = 10.5.sp, fontWeight = FontWeight.Bold, color = SlateInk)
                                                 Text("≈ ${Formatters.formatUSD(amountFC / safeTaux)}", fontSize = 9.sp, color = SlateMuted)
                                             }
@@ -593,7 +593,7 @@ fun AddEntryScreen(
                                             Text(Formatters.formatDateFullWithDay(s.saleDate), modifier = Modifier.width(175.dp), fontSize = 10.5.sp, fontWeight = FontWeight.Bold, color = dateColor)
                                             Text(s.articleCode, modifier = Modifier.width(78.dp), fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, color = RoyalBlue, textAlign = TextAlign.Center)
                                             Text("-${s.quantitySold}", modifier = Modifier.width(64.dp), fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, color = EmeraldGreen, textAlign = TextAlign.Center)
-                                            Column(modifier = Modifier.width(126.dp), horizontalAlignment = TextAlign.End) {
+                                            Column(modifier = Modifier.width(126.dp), horizontalAlignment = Alignment.End) {
                                                 Text(Formatters.formatFC(amountFC), fontSize = 10.5.sp, fontWeight = FontWeight.Bold, color = EmeraldGreen)
                                                 Text("≈ ${Formatters.formatUSD(amountFC / safeTaux)}", fontSize = 9.sp, color = SlateMuted)
                                             }
